@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Roots Reimagined — Festive Folk Art</title>
+
+<!-- Tesseract for OCR -->
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;700&family=Mukta:wght@300;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg1:#fff7ec; --bg2:#fff0d9; --accent:#d35400; --accent-dark:#8e3b00;
+    --card:#fffbe6; --muted:#6b4b2f;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:"Mukta",sans-serif; background:linear-gradient(135deg,var(--bg1),var(--bg2));
+    color:var(--muted); -webkit-font-smoothing:antialiased;
+  }
+
+  /* Glowing header with festive motif */
+  header{
+    background:linear-gradient(90deg,#c62828,#ff5722);
+    color:#fff; padding:18px 20px; display:flex; align-items:center; justify-content:space-between;
+    box-shadow:0 6px 20px rgba(198,40,40,0.25); position:sticky; top:0; z-index:20;
+    border-bottom:6px solid rgba(255,255,255,0.06);
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,#ffebcd,#ffd59a);
+    display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent-dark);
+    font-family:'Lora',serif; font-size:20px; box-shadow:0 4px 10px rgba(0,0,0,0.12);
+  }
+  h1{margin:0;font-family:'Lora',serif;font-size:20px;letter-spacing:0.6px}
+  .tag{font-size:12px;opacity:0.95}
+
+  /* nav */
+  nav{display:flex;gap:8px;flex-wrap:wrap}
+  .nav-btn{
+    background:rgba(255,255,255,0.12); color:#fff; border:0;padding:8px 12px;border-radius:8px;
+    cursor:pointer;font-weight:600;backdrop-filter: blur(2px);transition:transform .18s, background .2s;
+  }
+  .nav-btn:hover{transform:translateY(-3px); background:rgba(255,255,255,0.18)}
+  .nav-btn.active{background:rgba(255,255,255,0.26); box-shadow:0 4px 10px rgba(0,0,0,0.12)}
+
+  /* container */
+  .wrap{max-width:1100px;margin:28px auto;padding:0 16px}
+
+  /* home cards (festive folk art) */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .card{
+    background:linear-gradient(180deg,#fffdf4,#fff6e0);
+    border-radius:14px;padding:16px;border:3px solid #ffd89b; box-shadow:0 8px 24px rgba(0,0,0,0.06);
+    transition:transform .22s, box-shadow .22s;
+    display:flex;flex-direction:column;gap:8px;min-height:120px;
+  }
+  .card:hover{transform:translateY(-6px); box-shadow:0 14px 34px rgba(0,0,0,0.12)}
+  .card .title{font-family:'Lora',serif;font-size:18px;color:var(--accent-dark)}
+  .card .desc{font-size:13px;color:#6b4b2f}
+
+  .cta{margin-top:auto;align-self:flex-start;background:var(--accent);color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer}
+  .cta:hover{background:var(--accent-dark)}
+
+  /* main content area */
+  section.page{display:none; animation:fadeIn .35s ease both}
+  section.page.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* forms, inputs */
+  input[type="text"], select, textarea{
+    width:100%; padding:10px;border-radius:8px;border:1px solid #e9d6b3;background:#fffdf7;font-size:15px;
+    color:var(--muted); resize:vertical; margin-top:8px;
+  }
+  label.small{font-size:13px;color:#8a5d3a;font-weight:600;margin-top:6px;display:block}
+
+  /* library items */
+  .item{background:#fffef8;border-radius:10px;padding:12px;margin-bottom:12px;border-left:6px solid #ffd79a}
+  .item h4{margin:0 0 6px 0;color:var(--accent-dark);font-family:'Lora',serif}
+  .meta{font-size:12px;color:#8a5d3a;margin-bottom:8px}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+  /* gallery */
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+  .gallery img{width:100%;border-radius:8px;display:block;box-shadow:0 6px 20px rgba(0,0,0,0.08)}
+
+  /* small helpers */
+  .muted{color:#8a5d3a;font-size:13px}
+  footer{padding:20px;text-align:center;color:#a67c52;font-size:13px;margin-top:28px}
+  .motif{
+    width:100%;height:18px;background-image:
+      radial-gradient(circle at 10% 50%, rgba(255,255,255,0.55) 0 2px, transparent 2px),
+      linear-gradient(90deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));
+    margin-top:10px;border-radius:8px;
+  }
+  /* responsive tweaks */
+  @media (max-width:600px){ header{padding:12px} .brand h1{font-size:18px} .logo{width:52px;height:52px}}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">RR</div>
+    <div>
+      <h1>Roots Reimagined</h1>
+      <div class="tag">Festive Folk Art • Preserve • Learn • Innovate</div>
+    </div>
+  </div>
+
+  <nav id="mainNav" aria-label="Main navigation">
+    <button class="nav-btn active" data-page="home">Home</button>
+    <button class="nav-btn" data-page="ayurveda">Ayurveda</button>
+    <button class="nav-btn" data-page="recipes">Recipes</button>
+    <button class="nav-btn" data-page="courses">Courses</button>
+    <button class="nav-btn" data-page="quiz">Quiz</button>
+    <button class="nav-btn" data-page="stories">Stories</button>
+    <button class="nav-btn" data-page="gallery">Gallery</button>
+    <button class="nav-btn" data-page="library">Library</button>
+    <button class="nav-btn" data-page="music">Music</button>
+    <button class="nav-btn" data-page="festivals">Festivals</button>
+  </nav>
+</header>
+
+<div class="wrap">
+  <!-- HOME -->
+  <section id="home" class="page active">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+      <div>
+        <h2 style="font-family:'Lora',serif;margin:0 0 6px 0;color:var(--accent-dark)">Celebrate your roots — keep them alive</h2>
+        <p class="muted">Record stories, digitize recipes, build lessons, and store memories in one colourful heritage archive.</p>
+      </div>
+      <div class="motif" title="Folk motif"></div>
+    </div>
+
+    <div class="grid" style="margin-top:18px">
+      <div class="card">
+        <div class="title">🌿 Ayurveda</div>
+        <div class="desc">Record remedies, translate text, and keep herbal knowledge safe.</div>
+        <button class="cta" data-goto="ayurveda">Open Ayurveda</button>
+      </div>
+
+      <div class="card">
+        <div class="title">🍲 Traditional Recipes</div>
+        <div class="desc">Collect step-by-step recipes — ingredients, tips and memories.</div>
+        <button class="cta" data-goto="recipes">Open Recipes</button>
+      </div>
+
+      <div class="card">
+        <div class="title">📘 Courses</div>
+        <div class="desc">Short lessons on culture, language, and traditional crafts.</div>
+        <button class="cta" data-goto="courses">Start Learning</button>
+      </div>
+
+      <div class="card">
+        <div class="title">🧩 Quiz</div>
+        <div class="desc">Try quizzes to test what you learned in courses.</div>
+        <button class="cta" data-goto="quiz">Take Quiz</button>
+      </div>
+
+      <div class="card">
+        <div class="title">🪶 Share Stories</div>
+        <div class="desc">Write, record, or scan ancestral stories — save them locally.</div>
+        <button class="cta" data-goto="stories">Share a Story</button>
+      </div>
+
+      <div class="card">
+        <div class="title">🖼️ Ancestral Gallery</div>
+        <div class="desc">Upload old photos and caption them for family memory.</div>
+        <button class="cta" data-goto="gallery">View Gallery</button>
+      </div>
+
+      <div class="card">
+        <div class="title">📚 Library</div>
+        <div class="desc">All saved stories, OCR text, and audio recordings in one place.</div>
+        <button class="cta" data-goto="library">Open Library</button>
+      </div>
+
+      <div class="card">
+        <div class="title">🎶 Music & Artifacts</div>
+        <div class="desc">Upload songs or photos of artifacts — conserve sounds & objects.</div>
+        <button class="cta" data-goto="music">Open</button>
+      </div>
+
+      <div class="card">
+        <div class="title">🕉️ Festivals & Traditions</div>
+        <div class="desc">Document festival rituals, dates, and family practices.</div>
+        <button class="cta" data-goto="festivals">Explore</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- AYURVEDA -->
+  <section id="ayurveda" class="page">
+    <h2 style="font-family:'Lora',serif;color:var(--accent-dark)">Ayurveda — Preserve Remedies</h2>
+    <p class="muted">Write an entry, translate it to local languages, or attach a photo with OCR.</p>
+
+    <label class="small">Title</label>
+    <input id="ay_title" type="text" placeholder="Grandma's Digestive Tea (example)">
+
+    <label class="small">Notes / Recipe / Remedy</label>
+    <textarea id="ay_text" rows="6" placeholder="Write the remedy, steps, ingredients, or story..."></textarea>
+
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+      <button class="btn" id="ay_record_start">🎙 Record Voice</button>
+      <button class="btn" id="ay_record_stop" disabled>⏹ Stop</button>
+      <input id="ay_img" type="file" accept="image/*" />
+      <select id="ay_lang" style="width:160px;">
+        <option value="hi">Hindi</option><option value="bn">Bengali</option><option value="ta">Tamil</option>
+        <option value="te">Telugu</option><option value="mr">Marathi</option><option value="ml">Malayalam</option>
+      </select>
+      <button class="btn" id="ay_translate">🌐 Translate</button>
+      <button class="btn" id="ay_save">💾 Save Entry</button>
+    </div>
+
+    <div style="margin-top:12px">
+      <div id="ay_translated" class="item" style="display:none"></div>
+      <div id="ay_ocr" class="item" style="display:none"></div>
+      <audio id="ay_audio" controls style="display:none;margin-top:8px"></audio>
+    </div>
+  </section>
+
+  <!-- RECIPES -->
+  <section id="recipes" class="page">
+    <h2 style="font-family:'Lora',serif;color:var(--accent-dark)">Traditional Recipes</h2>
+    <p class="muted">Capture family recipes in detail — ingredients, method and tips.</p>
+
+    <label class="small">Recipe Title</label>
+    <input id="rp_title" type="text" placeholder="Example: Millet Porridge">
+
+    <label class="small">Recipe Details</label>
+    <textarea id="rp_text" rows="6" placeholder="Write ingredients, quantities, and steps..."></textarea>
+
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+      <input id="rp_img" type="file" accept="image/*" />
+      <button class="btn" id="rp_ocr">📸 Extract Text (OCR)</button>
+      <button class="btn" id="rp_save">💾 Save Recipe</button>
+    </div>
+    <div id="rp_ocr_out" class="item" style="display:none;margin-top:12px"></div>
+  </section>
+
+  <!-- COURSES -->
+  <section id="courses" class="page">
+    <h2 style="font-family:'Lora',serif;color:var(--accent-dark)">Courses — Learn the Roots</h2>
+    <p class="muted">Short lessons to learn traditions, herbs, and practices.</p>
+
+    <div class="item">
+      <h4>Lesson 1 — Ayurveda Basics</h4>
+      <p><b>Doshas:</b> Vata (air), Pitta (fire), Kapha (earth/water). Balance is central.</p>
+    </div>
+
+    <div class="item">
+      <h4>Lesson 2 — Preserving Recipes</h4>
+      <p>Record ingredient sources, seasonal notes, and alternative measures for preservation.</p>
+    </div>
+
+    <div class="item">
+      <h4>Lesson 3 — Oral Storytelling</h4>
+      <p>How to interview elders, ask open questions, and keep context in notes (who, when, where).</p>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="page">
+    <h2 style="font-family:'Lora',serif;color:var(--accent-dark)">Quiz — Test Yourself</h2>
+
+    <div class="item">
+      <p><b>1.</b> Which dosha is related to heat and digestion?</p>
+      <label><input type="radio" name="q1" value="vata"> Vata</label><br>
+      <label><input type="radio" name="q1" value="pitta"> Pitta</label><br>
+      <label><input type="radio" name="q1" value="kapha"> Kapha</label>
+    </div>
+
+    <div class="item">
+      <p><b>2.</b> Which herb is often used for digestion?</p>
+      <label><input type="radio" name="q2" value="ash"> Ashwagandha</label><br>
+      <label><input type="radio" name="q2" value="trph"> Triphala</label><br>
+      <label><input type="radio" name="q2" value="shal"> Shatavari</label>
+    </div>
+
+    <button class="btn" id="quiz_check">Submit Answers</button>
+    <div id="quiz_result" style="margin-top:10px"></div>
+  </section>
+
+  <!-- STORIES -->
+  <section id="stories" class="page">
+    <h2 style="font-family:'Lora',serif;color:var(--accent-dark)">Share Stories</h2>
+
+    <label class="small">Story Title</label>
+    <input id="st_title" type="text" placeholder="E.g., Grandpa's Festival Story">
+
+    <label class="small">Write or paste the story</label>
+    <textarea id="st_text" rows="6" placeholder="Write the story or paste OCR text here..."></textarea>
+
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn" id="st_record_start">🎙 Start Recording</button>
+      <button class="btn" id="st_record_stop" disabled>⏹ Stop</button>
+      <input id="st_img" type="file" accept="image/*">
+      <button class="btn" id="st_ocr">📸 OCR Image</button>
+      <button class="btn" id="st_save">💾 Save Story</button>
+    </div>
+
+    <div id="st_audio_wrap" style="margin-top:12px"></div>
+  </section>
+
+  <!-- GALLERY -->
+  <section id="gallery" class="page">
+    <h2 style="font-family:'Lora',serif;color:var(--accent-dark)">Ancestral Gallery</h2>
+    <p class="muted">Upload photos — they are stored locally in your browser.</p>
+
+    <input id="gal_img" type="file" accept="image/*">
+    <label class="small">Caption</label>
+    <input id="gal_caption" type="text" placeholder="Caption or memory for this photo">
+    <button class="btn" id="gal_save">💾 Add to Gallery</button>
+
+    <div id="gal_grid" class="gallery" style="margin-top:12px"></div>
+  </section>
+
+  <!-- LIBRARY -->
+  <section id="library" class="page">
+    <h2 style="font-family:'Lora',serif;color:var(--accent-dark)">Library</h2>
+    <p class="muted">Everything you've saved — stories, audio, OCR text, images — is shown here.</p>
+    <div id="lib_items" style="margin-top:12px"></div>
+    <div style="margin-top:12px">
+      <button class="btn" id="export_zip">📦 Export All (ZIP)</button>
+      <button class="btn" id="clear_all">🗑 Clear All Local Data</button>
+    </div>
+  </section>
+
+  <!-- MUSIC -->
+  <section id="music" class="page">
+    <h2 style="font-family:'Lora',serif;color:var(--accent-dark)">Music & Artifacts</h2>
+    <p class="muted">Upload songs (audio) or artifact photos to save them locally.</p>
+    <input id="music_file" type="file" accept="audio/*,image/*">
+    <label class="small">Caption</label>
+    <input id="music_caption" type="text">
+    <button class="btn" id="music_save">💾 Save</button>
+    <div id="music_grid" style="margin-top:12px"></div>
+  </section>
+
+  <!-- FESTIVALS -->
+  <section id="festivals" class="page">
+    <h2 style="font-family:'Lora',serif;color:var(--accent-dark)">Festivals & Traditions</h2>
+    <p class="muted">Log festivals, rituals, dates and family practices here.</p>
+    <label class="small">Festival / Tradition</label>
+    <input id="fest_name" type="text" placeholder="Festival name">
+    <label class="small">Notes</label>
+    <textarea id="fest_notes" rows="4"></textarea>
+    <button class="btn" id="fest_save">💾 Save Festival</button>
+  </section>
+
+  <footer>
+    Roots Reimagined — Festive Folk Art • Local-first preservation • No account required
+  </footer>
+</div>
+
+<script>
+/* --------------------------
+  Utilities & Local storage
+   -------------------------- */
+const NAV = document.querySelectorAll('.nav-btn');
+const CTA = document.querySelectorAll('.cta');
+
+NAV.forEach(btn=>{
+  btn.addEventListener('click', ()=>{ navigateTo(btn.dataset.page); });
+});
+CTA.forEach(b=>b.addEventListener('click', ()=>navigateTo(b.dataset.goto)));
+
+function navigateTo(page){
+  document.querySelectorAll('section.page').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById(page);
+  if(el) el.classList.add('active');
+  NAV.forEach(n=> n.classList.toggle('active', n.dataset.page===page));
+  refreshUI();
+}
+
+/* small storage helpers */
+function libGet(){ return JSON.parse(localStorage.getItem('rr_lib_v1')||'[]'); }
+function libSet(v){ localStorage.setItem('rr_lib_v1', JSON.stringify(v)); }
+function addLib(item){ const L=libGet(); L.unshift(item); libSet(L); }
+
+/* refresh UI when returning to pages */
+function refreshUI(){
+  if(document.getElementById('lib_items')) renderLibrary();
+  if(document.getElementById('gal_grid')) renderGallery();
+  if(document.getElementById('music_grid')) renderMusic();
+}
+
+/* --------------------------
+  Translation (MyMemory)
+   -------------------------- */
+async function translateText(text, to='hi'){
+  if(!text) return '';
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|${to}`;
+  try{
+    const r=await fetch(url);
+    const j=await r.json();
+    return (j.responseData && j.responseData.translatedText) || '';
+  }catch(e){ console.warn('Translate failed',e); return ''; }
+}
+
+/* --------------------------
+  AYURVEDA: record, OCR, translate, save
+   -------------------------- */
+let ayRecorder, ayChunks=[];
+const ayRecordStart = document.getElementById('ay_record_start');
+const ayRecordStop = document.getElementById('ay_record_stop');
+const ay_audio = document.getElementById('ay_audio');
+
+ayRecordStart?.addEventListener('click', async ()=>{
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:true});
+    ayRecorder = new MediaRecorder(s);
+    ayChunks=[];
+    ayRecorder.ondataavailable = e => ayChunks.push(e.data);
+    ayRecorder.onstop = async ()=>{
+      const blob = new Blob(ayChunks, {type:'audio/webm'});
+      const dataUrl = await blobToDataURL(blob);
+      ay_audio.src = dataUrl; ay_audio.style.display='block';
+      // store as temp on save
+      ay_audio.dataset.temp = dataUrl;
+    };
+    ayRecorder.start();
+    ayRecordStart.disabled=true; ayRecordStop.disabled=false;
+  }catch(e){ alert('Microphone permission required'); }
+});
+ayRecordStop?.addEventListener('click', ()=>{ ayRecorder?.stop(); ayRecordStart.disabled=false; ayRecordStop.disabled=true; });
+
+document.getElementById('ay_img').addEventListener('change', async (ev)=>{
+  const f=ev.target.files[0]; if(!f) return;
+  document.getElementById('ay_ocr').style.display='block';
+  try{
+    const { data:{ text } } = await Tesseract.recognize(f,'eng',{logger:m=>console.log(m)});
+    const node=document.getElementById('ay_ocr');
+    node.style.display='block'; node.textContent=text.trim();
+  }catch(e){ console.error(e); alert('OCR failed'); }
+});
+
+document.getElementById('ay_translate')?.addEventListener('click', async ()=>{
+  const txt=document.getElementById('ay_text').value.trim();
+  const to=document.getElementById('ay_lang').value;
+  const out=await translateText(txt,to);
+  const node=document.getElementById('ay_translated'); node.style.display='block'; node.textContent=out;
+});
+
+document.getElementById('ay_save')?.addEventListener('click', ()=>{
+  const title=document.getElementById('ay_title').value || 'Ayurveda entry';
+  const text=document.getElementById('ay_text').value || '';
+  const translated=document.getElementById('ay_translated').textContent || '';
+  const ocr = (document.getElementById('ay_ocr').textContent || '').trim();
+  const audio = document.getElementById('ay_audio').dataset.temp || '';
+  const item={type:'ayurveda', title, text, translated, ocr, audio, date:new Date().toLocaleString()};
+  addLib(item); alert('Saved to Library'); renderLibrary();
+});
+
+/* --------------------------
+  RECIPES OCR + SAVE
+   -------------------------- */
+document.getElementById('rp_ocr')?.addEventListener('click', async ()=>{
+  const f = document.getElementById('rp_img').files[0]; if(!f) return alert('Choose image first');
+  try{
+    const { data:{ text } } = await Tesseract.recognize(f,'eng');
+    document.getElementById('rp_ocr_out').style.display='block';
+    document.getElementById('rp_ocr_out').textContent = text.trim();
+  }catch(e){ alert('OCR failed'); }
+});
+document.getElementById('rp_save')?.addEventListener('click', async ()=>{
+  const title=document.getElementById('rp_title').value || 'Recipe';
+  const text=document.getElementById('rp_text').value || document.getElementById('rp_ocr_out').textContent || '';
+  const item={type:'recipe', title, text, date:new Date().toLocaleString()};
+  addLib(item); alert('Recipe saved'); renderLibrary();
+});
+
+/* --------------------------
+  COURSES & QUIZ
+   -------------------------- */
+document.getElementById('quiz_check')?.addEventListener('click', ()=>{
+  let score=0;
+  if(document.querySelector('input[name="q1"]:checked')?.value==='pitta') score++;
+  if(document.querySelector('input[name="q2"]:checked')?.value==='trph') score++;
+  document.getElementById('quiz_result').textContent = `Score: ${score}/2 — ${score===2? 'Excellent!':'Keep learning!'}`;
+});
+
+/* --------------------------
+  STORIES: record, OCR, save
+   -------------------------- */
+let stRecorder, stChunks=[];
+const stStart=document.getElementById('st_record_start'), stStop=document.getElementById('st_record_stop');
+
+stStart.addEventListener('click', async ()=>{
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:true});
+    stRecorder=new MediaRecorder(s); stChunks=[];
+    stRecorder.ondataavailable = e => stChunks.push(e.data);
+    stRecorder.onstop = async ()=>{
+      const blob=new Blob(stChunks,{type:'audio/webm'});
+      const dataUrl=await blobToDataURL(blob);
+      // show playback UI
+      const w=document.getElementById('st_audio_wrap');
+      w.innerHTML = `<audio controls src="${dataUrl}"></audio>`;
+      w.dataset.temp = dataUrl;
+    };
+    stRecorder.start();
+    stStart.disabled=true; stStop.disabled=false;
+  }catch(e){ alert('Mic permission needed'); }
+});
+stStop.addEventListener('click', ()=>{ stRecorder?.stop(); stStart.disabled=false; stStop.disabled=true; });
+
+document.getElementById('st_ocr')?.addEventListener('click', async ()=>{
+  const f=document.getElementById('st_img').files[0]; if(!f) return alert('Choose image');
+  try{
+    const { data:{ text } } = await Tesseract.recognize(f,'eng');
+    document.getElementById('st_text').value += '\n' + text.trim();
+  }catch(e){ alert('OCR failed'); }
+});
+
+document.getElementById('st_save')?.addEventListener('click', ()=>{
+  const title=document.getElementById('st_title').value || 'Story';
+  const text=document.getElementById('st_text').value || '';
+  const audio = document.getElementById('st_audio_wrap').dataset.temp || '';
+  if(!text && !audio) return alert('Write or record your story first');
+  const item={type:'story', title, text, audio, date:new Date().toLocaleString()};
+  addLib(item); alert('Story saved'); renderLibrary();
+});
+
+/* --------------------------
+  GALLERY: upload image (dataURL) and save
+   -------------------------- */
+document.getElementById('gal_save')?.addEventListener('click', async ()=>{
+  const f = document.getElementById('gal_img').files[0];
+  if(!f) return alert('Choose an image');
+  const dataUrl = await fileToDataURL(f);
+  const caption = document.getElementById('gal_caption').value || 'Untitled';
+  const item={type:'image', caption, dataUrl, date:new Date().toLocaleString()};
+  addLib(item); alert('Photo saved'); renderGallery(); renderLibrary();
+});
+
+function renderGallery(){
+  const all = libGet().filter(i=>i.type==='image');
+  const grid = document.getElementById('gal_grid'); if(!grid) return;
+  grid.innerHTML='';
+  all.forEach(x=>{
+    const d=document.createElement('div'); d.className='gallery-item';
+    d.innerHTML = `<img src="${x.dataUrl}" alt="${escapeHtml(x.caption)}"><div style="padding:8px"><b>${escapeHtml(x.caption)}</b><div class="muted">${x.date}</div></div>`;
+    grid.appendChild(d);
+  });
+}
+
+/* --------------------------
+  LIBRARY: render, export, clear
+   -------------------------- */
+function renderLibrary(){
+  const L = libGet();
+  const out = document.getElementById('lib_items');
+  out.innerHTML='';
+  if(L.length===0){ out.innerHTML='<p class="muted">No saved items yet.</p>'; return; }
+  L.forEach((it, idx)=>{
+    const e=document.createElement('div'); e.className='item';
+    let inner = `<h4>${escapeHtml(it.title || it.type)}</h4><div class="meta">${escapeHtml(it.date)} • ${escapeHtml(it.type)}</div>`;
+    if(it.type==='audio'||it.audio){ // audio
+      const src = it.audio || it.content || it.dataUrl;
+      inner += `<audio controls src="${src}"></audio>`;
+      inner += `<div class="btn-row"><button class="btn" onclick="downloadDataURL('${src}','recording_${idx}.webm')">Download</button></div>`;
+    } else if(it.type==='image' && it.dataUrl){
+      inner += `<img src="${it.dataUrl}" style="max-width:220px;border-radius:8px;display:block;margin-top:8px">`;
+      inner += `<div class="muted">${escapeHtml(it.caption||'')}</div>`;
+    } else {
+      // text content
+      const preview = escapeHtml(it.text || it.translated || it.ocr || '');
+      inner += `<div style="margin-top:8px;white-space:pre-wrap">${preview}</div>`;
+      inner += `<div class="btn-row"><button class="btn" onclick='downloadText(${JSON.stringify(preview)}, "item_${idx}.txt")'>Download</button></div>`;
+    }
+    inner += `<div style="margin-top:8px"><button class="btn" onclick="removeIndex(${idx})">Delete</button></div>`;
+    e.innerHTML = inner;
+    out.appendChild(e);
+  });
+}
+function removeIndex(i){
+  const L=libGet(); L.splice(i,1); libSet(L); renderLibrary(); renderGallery(); renderMusic();
+}
+document.getElementById('clear_all')?.addEventListener('click', ()=>{
+  if(confirm('Clear all local data? This cannot be undone.')){ localStorage.removeItem('rr_lib_v1'); renderLibrary(); renderGallery(); renderMusic(); alert('Cleared'); }
+});
+
+/* --------------------------
+  MUSIC & ARTIFACTS
+   -------------------------- */
+document.getElementById('music_save')?.addEventListener('click', async ()=>{
+  const f=document.getElementById('music_file').files[0];
+  if(!f) return alert('Choose audio or image');
+  const dataUrl = await fileToDataURL(f);
+  const caption = document.getElementById('music_caption').value || 'Untitled';
+  const item = {type:'music', caption, dataUrl, date:new Date().toLocaleString()};
+  addLib(item); renderMusic(); alert('Saved');
+});
+function renderMusic(){
+  const all = libGet().filter(i=>i.type==='music');
+  const grid = document.getElementById('music_grid'); if(!grid) return;
+  grid.innerHTML='';
+  all.forEach(m=>{
+    const d=document.createElement('div'); d.className='item';
+    if(m.dataUrl.startsWith('data:audio')) d.innerHTML=`<h4>${escapeHtml(m.caption)}</h4><audio controls src="${m.dataUrl}"></audio><div class="muted">${m.date}</div>`;
+    else d.innerHTML=`<h4>${escapeHtml(m.caption)}</h4><img src="${m.dataUrl}" style="max-width:200px"><div class="muted">${m.date}</div>`;
+    grid.appendChild(d);
+  });
+}
+
+/* --------------------------
+  FESTIVALS
+   -------------------------- */
+document.getElementById('fest_save')?.addEventListener('click', ()=>{
+  const name=document.getElementById('fest_name').value || 'Festival';
+  const notes=document.getElementById('fest_notes').value || '';
+  const it={type:'festival', title:name, notes, date:new Date().toLocaleString()};
+  addLib(it); alert('Saved festival'); renderLibrary();
+});
+
+/* --------------------------
+  Export helper & utilities
+   -------------------------- */
+document.getElementById('export_zip')?.addEventListener('click', async ()=>{
+  alert('Export as ZIP coming soon in future updates. For now, you can download individual items from Library.');
+});
+
+function downloadText(text, filename='document.txt'){
+  const blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=filename; a.click(); URL.revokeObjectURL(url);
+}
+function downloadDataURL(dataUrl, filename){
+  // create blob and download
+  const arr = dataUrl.split(','), mime = arr[0].match(/:(.*?);/)[1], bstr = atob(arr[1]);
+  let n = bstr.length, u8 = new Uint8Array(n);
+  while(n--) u8[n] = bstr.charCodeAt(n);
+  const blob = new Blob([u8], {type: mime});
+  const url = URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=filename; a.click(); URL.revokeObjectURL(url);
+}
+
+/* --------------------------
+  Small converters
+   -------------------------- */
+function fileToDataURL(file){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); }); }
+function blobToDataURL(blob){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(blob); }); }
+
+/* escape small */
+function escapeHtml(s){ if(!s) return ''; return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+/* initial render */
+refreshUI();
+renderLibrary();
+renderGallery();
+renderMusic();
+
+/* ensure navigation works on page links (deep linking via data-page etc.) */
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click', e=>navigateTo(e.currentTarget.dataset.goto)));
+</script>
+</body>
+</html>
